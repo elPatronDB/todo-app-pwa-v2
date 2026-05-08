@@ -1,9 +1,11 @@
+import { useMemo } from 'react';
 import TaskForm from "../components/task/TaskForm"
 import TaskList from "../components/task/TaskList"
 import StudentInfo from "../components/student/StudentInfo"
 import StudentRegisterDialog from "../components/student/StudentRegisterDialog"
 import useTaskActions from "../../application/task/useTaskActions";
 import useStudentActions from "../../application/student/useStudentActions";
+
 function HomePage() {
 
   const {
@@ -21,6 +23,12 @@ function HomePage() {
     addTask,
     onComplete,
   } = useTaskActions();
+
+
+  const studentTasks = useMemo(() => {
+    if (!student) return [];
+    return tasks.filter((task) => task.assignedto === student.id);
+  }, [tasks, student]);
 
   return (
     <div className="flex flex-col min-h-screen" style={{ background: '#f5f5f7' }}>
@@ -65,7 +73,10 @@ function HomePage() {
           >
             Lista de tareas
           </p>
-          <TaskList tasks={tasks} onComplete={onComplete} />
+          <TaskList 
+            tasks={studentTasks} 
+            onComplete={onComplete} 
+          />
         </section>
       </main>
 

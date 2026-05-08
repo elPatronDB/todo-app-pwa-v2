@@ -28,7 +28,15 @@ export default async function registerStudent(
 
   const studentsRef = collection(db, "students");
   const q = query(studentsRef, where("studentKey", "==", cleanKey));
-  const snapshot = await getDocs(q);
+  
+  const timeoutPromise = new Promise<never>((_, reject) => 
+    setTimeout(() => reject(new Error("Tiempo de espera agotado. Verifica que hayas habilitado Firestore Database en la Consola de Firebase.")), 5000)
+  );
+
+  const snapshot = await Promise.race([
+    getDocs(q),
+    timeoutPromise
+  ]);
 
   if (!snapshot.empty) {
     const existing = snapshot.docs[0];
